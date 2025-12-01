@@ -10,6 +10,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
@@ -17,20 +18,34 @@ class PaymentResource extends Resource
 {
     protected static ?string $model = Payment::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-banknotes';
+
+    protected static ?string $navigationGroup = 'Transactions';
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Select::make('fine_id')
-                ->relationship('fine', 'id')
-                ->required(),
-            Forms\Components\TextInput::make('amount')
-                ->numeric()
-                ->required(),
-            Forms\Components\DatePicker::make('paid_at')
-                ->default(now())
-                ->required(),
+            Forms\Components\Section::make('Payment Information')
+                ->schema([
+                    Forms\Components\Select::make('fine_id')
+                        ->label('Fine')
+                        ->relationship('fine', 'id')
+                        ->searchable()
+                        ->required()
+                        ->preload(),
+                    Forms\Components\TextInput::make('amount')
+                        ->numeric()
+                        ->prefix('Rs')
+                        ->required()
+                        ->minValue(0),
+                    Forms\Components\DateTimePicker::make('paid_at')
+                        ->label('Payment Date')
+                        ->default(now())
+                        ->required(),
+                ])
+                ->columns(2),
         ]);
     }
 
@@ -38,22 +53,53 @@ class PaymentResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id'),
-                Tables\Columns\TextColumn::make('fine.id')->label('Fine ID'),
-                Tables\Columns\TextColumn::make('amount')->money('USD', true),
-                Tables\Columns\TextColumn::make('paid_at')->dateTime(),
+                Tables\Columns\TextColumn::make('id')
+                    ->label('ID')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('fine.user.name')
+                    ->label('User')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold'),
+                Tables\Columns\TextColumn::make('fine_id')
+                    ->label('Fine ID')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('amount')
+                    ->money('PKR')
+                    ->sortable()
+                    ->summarize([
+                        Tables\Columns\Summarizers\Sum::make()
+                            ->money('PKR')
+                            ->label('Total'),
+                    ]),
+                Tables\Columns\TextColumn::make('paid_at')
+                    ->label('Paid On')
+                    ->dateTime('M d, Y H:i')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Recorded')
+                    ->dateTime('M d, Y')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('fine')
+                    ->relationship('fine.user', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->label('User'),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->defaultSort('paid_at', 'desc');
     }
 
     public static function getRelations(): array
@@ -61,13 +107,6 @@ class PaymentResource extends Resource
         return [
             //
         ];
-    }
-    protected static function afterCreate($payment)
-    {
-        $fine = $payment->fine;
-        if ($fine && $fine->status !== 'paid') {
-            $fine->update(['status' => 'paid']);
-        }
     }
 
     public static function getPages(): array
@@ -78,5 +117,9 @@ class PaymentResource extends Resource
             'edit' => Pages\EditPayment::route('/{record}/edit'),
         ];
     }
-    
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
 }
