@@ -13,13 +13,12 @@ class BorrowService
             return;
         }
 
-        // Use already casted Carbon instances from BookUser
         $returned = $borrow->returned_at;
         $due = $borrow->due_date;
 
         if ($returned->greaterThan($due)) {
             $daysLate = $returned->diffInDays($due);
-            $amount = $daysLate * 50; // Example fine calculation
+            $amount = $daysLate * 50; 
 
             Fine::create([
                 'user_id' => $borrow->user_id,
@@ -28,12 +27,8 @@ class BorrowService
                 'reason' => "Late return ({$daysLate} days)",
                 'status' => 'unpaid',
             ]);
-
             $user = $borrow->user;
-
-            // Increment blocked count and block user if needed
             $user->increment('blocked_count');
-
             if ($user->blocked_count >= 3 && $user->status !== 'blocked') {
                 $user->update(['status' => 'blocked']);
             }

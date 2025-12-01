@@ -28,6 +28,7 @@ class BookUser extends Pivot
         'borrowed_at' => 'datetime',
         'due_date' => 'datetime',
         'returned_at' => 'datetime',
+        'status' => \App\Enums\BookUserStatus::class,
     ];
 
     // Polymorphic relation

@@ -25,6 +25,9 @@ class Fine extends Model
     {
         return $this->hasMany(Payment::class);
     }
+    protected $casts = [
+        'status' => \App\Enums\FineStatus::class,
+    ];
 }
 
 

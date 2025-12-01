@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\BookUserStatus;
 use App\Filament\Resources\BookUserResource\Pages;
 use App\Filament\Resources\BookUserResource\RelationManagers;
 use App\Models\Book;
@@ -55,6 +56,9 @@ class BookUserResource extends Resource
             DateTimePicker::make('returned_at')
                 ->label('Returned at')
                 ->nullable(),
+
+            Select::make('status')
+                ->options(BookUserStatus::class)
         ]),
     ]);
 }
@@ -72,11 +76,12 @@ class BookUserResource extends Resource
                 Tables\Columns\BadgeColumn::make('status')
                 ->label('Status')
                 ->colors([
-                    'warning' => 'borrowed',  
-                    'success' => 'returned',   
-                    'danger'  => 'overdue',    
+                    'warning' => BookUserStatus::Borrowed,
+                    'success' => BookUserStatus::Returned,
+                    'danger'  => BookUserStatus::Overdue,
+                    'secondary' => null,
                 ])
-                ->formatStateUsing(fn ($state) => ucfirst($state)),
+                ->formatStateUsing(fn ($state) => ucfirst($state->value))
             ])
             ->filters([
                 //

@@ -17,6 +17,9 @@ class Payment extends Model
     {
         return $this->belongsTo(Fine::class);
     }
+    protected $casts = [
+        'method' => \App\Enums\PaymentMethod::class,
+    ];
     protected static function booted()
     {
         static::created(function ($payment) {
