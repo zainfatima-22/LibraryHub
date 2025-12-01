@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('borrow_id')->constrained('book_user')->cascadeOnDelete();
             $table->decimal('amount', 8, 2);
             $table->text('reason')->nullable();
-            $table->enum('status', ['unpaid', 'paid'])->default('unpaid');
+            $table->string('status')->default('unpaid');
             $table->timestamps();
         });
     }

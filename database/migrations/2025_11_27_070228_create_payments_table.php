@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('fine_id')->constrained()->cascadeOnDelete();
             $table->decimal('amount', 8, 2);
-            $table->enum('method', ['cash','card','bank'])->default('cash');
+            $table->string('method')->default('cash');
             $table->timestamp('paid_at')->nullable();
             $table->timestamps();
         });

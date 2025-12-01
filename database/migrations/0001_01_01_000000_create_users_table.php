@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->enum('status', ['active', 'blocked'])->default('active');
+            $table->string('status')->default('active');
             $table->unsignedTinyInteger('blocked_count')->default(0);
             $table->timestamps();
         });
