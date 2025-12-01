@@ -11,7 +11,7 @@ class BookUser extends Pivot
     use HasFactory;
 
     protected $table = 'book_user';
-    public $incrementing = true; 
+    public $incrementing = true;
     protected $keyType = 'int';
 
     protected $fillable = [
@@ -22,6 +22,7 @@ class BookUser extends Pivot
         'due_date',
         'returned_at',
         'status',
+        'renewal_count',
     ];
 
     protected $casts = [

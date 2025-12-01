@@ -9,8 +9,6 @@ class FineStats extends PieChartWidget
 {
     protected static ?string $heading = 'Fine Status Distribution';
     protected static ?string $description = 'Proportion of paid vs. unpaid fines.';
-    // Set a neutral widget color
-    
 
     protected function getData(): array
     {
@@ -21,7 +19,6 @@ class FineStats extends PieChartWidget
             'datasets' => [
                 [
                     'data' => [$paid, $unpaid],
-                    // Assign explicit, contrasting colors
                     'backgroundColor' => [
                         'rgb(34, 197, 94)', 
                         'rgba(51, 52, 167, 1)', 

@@ -11,13 +11,21 @@ class Book extends Model
     use HasFactory;
 
     protected $fillable = [
-        'image', 'title', 'isbn', 'description', 'category_id', 'publisher_id', 'published_year'
+        'image',
+        'title',
+        'isbn',
+        'description',
+        'category_id',
+        'publisher_id',
+        'published_year',
+        'total_copies',
+        'available_copies',
     ];
 
     public function borrows()
     {
         return $this->hasMany(BookUser::class, 'borrowable_id')
-                    ->where('borrowable_type', Book::class);
+            ->where('borrowable_type', Book::class);
     }
 
     public function category()
@@ -30,7 +38,7 @@ class Book extends Model
         return $this->belongsTo(Publisher::class);
     }
 
-     public function authors()
+    public function authors()
     {
         return $this->belongsToMany(Author::class, 'book_author', 'book_id', 'author_id');
     }

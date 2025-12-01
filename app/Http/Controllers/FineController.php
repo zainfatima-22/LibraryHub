@@ -2,64 +2,161 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Fine;
+use App\Services\FineService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class FineController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    protected $fineService;
+
+    public function __construct(FineService $fineService)
     {
-        //
+        $this->fineService = $fineService;
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Get user's fines
      */
-    public function create()
+    public function index(Request $request)
     {
-        //
+        try {
+            $userId = $request->user_id ?? Auth::id();
+            $status = $request->status;
+            $fines = $this->fineService->getUserFines($userId, $status);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $fines
+                ]);
+            }
+
+            return view('fines.index', compact('fines'));
+        } catch (\Exception $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Get total unpaid fines
      */
-    public function store(Request $request)
+    public function total(Request $request)
     {
-        //
+        try {
+            $userId = $request->user_id ?? Auth::id();
+            $total = $this->fineService->getTotalUnpaidFines($userId);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => ['total' => $total]
+                ]);
+            }
+
+            return view('fines.total', compact('total'));
+        } catch (\Exception $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**
-     * Display the specified resource.
+     * Generate overdue fines (admin only)
      */
-    public function show(Fine $fine)
+    public function generate(Request $request)
     {
-        //
+        try {
+            $result = $this->fineService->generateOverdueFines();
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Fines generated successfully',
+                    'data' => $result
+                ]);
+            }
+
+            return back()->with('success', "Generated {$result['created']} new fines and updated {$result['updated']} existing fines");
+        } catch (\Exception $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Get fine statistics (admin only)
      */
-    public function edit(Fine $fine)
+    public function statistics(Request $request)
     {
-        //
+        try {
+            $statistics = $this->fineService->getFineStatistics();
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $statistics
+                ]);
+            }
+
+            return view('fines.statistics', compact('statistics'));
+        } catch (\Exception $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**
-     * Update the specified resource in storage.
+     * Waive a fine (admin only)
      */
-    public function update(Request $request, Fine $fine)
+    public function waive(Request $request, $id)
     {
-        //
-    }
+        try {
+            $fine = $this->fineService->waiveFine($id, $request->reason);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Fine $fine)
-    {
-        //
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Fine waived successfully',
+                    'data' => $fine
+                ]);
+            }
+
+            return back()->with('success', 'Fine waived successfully');
+        } catch (\Exception $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
     }
 }
